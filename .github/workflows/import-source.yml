@@ -1,0 +1,22 @@
+name: Import source
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Salin source masuk repo
+        run: |
+          git clone --depth 1 --recurse-submodules --shallow-submodules -b Free https://github.com/adamseg83-dev/Csdroid cs16client
+          git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/FWGS/xash3d-fwgs xash3d
+          find cs16client xash3d -name .git -prune -exec rm -rf {} +
+          find cs16client xash3d -name .gitmodules -delete
+          # token GitHub Actions tak boleh push fail workflow
+          find cs16client xash3d -type d -name .github -prune -exec rm -rf {} +
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add -f cs16client xash3d
+          git commit -m "Import source CS16Client dan Xash3D"
+          git push
